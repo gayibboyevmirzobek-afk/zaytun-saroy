@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zaytun Saroyi — Hashamatli Milliy va Yevropa Restorani</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: { 950: '#09090b', 900: '#121215', 800: '#1c1c21', 700: '#27272e' },
+                        gold: {
+                            400: 'var(--accent-light, #facc15)',
+                            500: 'var(--accent-color, #d4af37)',
+                            600: 'var(--accent-dark, #b49020)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --accent-color: #d4af37;
+            --accent-light: #f3d266;
+            --accent-dark: #aa8820;
+            --bg-primary: #09090b;
+        }
+        body { background-color: var(--bg-primary); color: #f4f4f5; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272e; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+        body.edit-mode [data-editable] {
+            outline: 1.5px dashed var(--accent-color); outline-offset: 4px; border-radius: 6px; cursor: text; transition: all 0.2s ease;
+        }
+        body.edit-mode [data-editable]:hover { background-color: rgba(212, 175, 55, 0.12); }
+        body.edit-mode [data-editable]:focus { outline: 2px solid var(--accent-light); background-color: rgba(212, 175, 55, 0.18); }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .delay-100 { animation-delay: 0.1s; } .delay-200 { animation-delay: 0.2s; } .delay-300 { animation-delay: 0.3s; }
+        .glass-panel { background: rgba(18, 18, 21, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-dark-950">
+    <!-- NAVBAR -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 py-5 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex items-center justify-between glass-panel rounded-2xl px-6 py-3.5 shadow-2xl">
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-dark-950 font-serif font-bold text-xl shadow-lg group-hover:scale-105 transition">
+                    <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span id="brand-name" data-editable="brandName" class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-white block leading-none">Zaytun Saroyi</span>
+                    <span id="brand-tagline" data-editable="brandTagline" class="text-[11px] uppercase tracking-[0.25em] text-gold-500 font-medium">Fine Dining</span>
+                </div>
+            </a>
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
+                <a href="#hero" class="hover:text-gold-400 transition">Asosiy</a>
+                <a href="#menu" class="hover:text-gold-400 transition">Menyu</a>
+                <a href="#about" class="hover:text-gold-400 transition">Oshpaz Tarixi</a>
+                <a href="#gallery" class="hover:text-gold-400 transition">Galereya</a>
+                <a href="#contact" class="hover:text-gold-400 transition">Aloqa</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/admin/" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-zinc-200 text-xs font-medium border border-white/10 transition">Admin</a>
+                <button onclick="openReservationModal()" class="bg-gold-500 hover:bg-gold-400 text-dark-950 font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition shadow-lg shadow-gold-500/20 flex items-center gap-2">
+                    <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                    <span>Stol band qilish</span>
+                </button>
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-dark-800 text-zinc-200 hover:text-gold-400">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden mt-2 max-w-7xl mx-auto glass-panel rounded-2xl p-5 flex-col gap-4 text-center">
+            <a href="#hero" onclick="toggleMobileMenu()" class="py-2 text-zinc-200 hover:text-gold-400 font-medium">Asosiy</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="py-2 text-zinc-200 hover:text-gold-400 font-medium">Menyu</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="py-2 text-zinc-200 hover:text-gold-400 font-medium">Oshpaz Tarixi</a>
+            <a href="#gallery" onclick="toggleMobileMenu()" class="py-2 text-zinc-200 hover:text-gold-400 font-medium">Galereya</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="py-2 text-zinc-200 hover:text-gold-400 font-medium">Aloqa</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <video id="hero-video" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1920&q=80" class="absolute inset-0 w-full h-full object-cover scale-105 transition-transform duration-1000">
+            <source id="hero-video-source" src="https://assets.mixkit.co/videos/preview/mixkit-chef-preparing-a-dish-in-a-restaurant-kitchen-41761-large.mp4" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-b from-dark-950/80 via-dark-950/55 to-dark-950"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#09090b_100%)] opacity-75"></div>
+        <div class="absolute bottom-8 left-6 sm:left-10 z-20 flex items-center gap-2 glass-panel px-3.5 py-2 rounded-full text-xs text-zinc-300">
+            <button onclick="toggleHeroVideoPlay()" id="video-play-btn" class="hover:text-gold-400 transition flex items-center gap-1.5">
+                <i data-lucide="pause" class="w-3.5 h-3.5 text-gold-500"></i>
+                <span id="video-status-text">Jonli atmosfera</span>
+            </button>
+        </div>
+        <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center pt-24 pb-12">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-gold-500/30 text-gold-400 text-xs sm:text-sm font-medium mb-6 animate-fade-up">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span data-editable="heroBadge">Toshkentning eng nafis gastronomik manzili</span>
+            </div>
+            <h1 data-editable="heroTitle" class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-white leading-[1.12] tracking-tight mb-6 animate-fade-up delay-100">
+                Sharqona Me’ros va <span class="text-gold-500 italic">Zamonaviy San’at</span> Uyg‘unligi
+            </h1>
+            <p data-editable="heroSubtitle" class="max-w-2xl mx-auto text-zinc-300 text-base sm:text-lg md:text-xl font-light leading-relaxed mb-10 animate-fade-up delay-200">
+                Har bir taom — bu san’at asari. Eng sarxil mahsulotlar, olov tafti va bosh oshpazimizning betakror mahorati bilan unutilmas oqshomdan bahramand bo‘ling.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up delay-300">
+                <button onclick="openReservationModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-base transition transform hover:-translate-y-0.5 shadow-xl shadow-gold-500/25 flex items-center justify-center gap-2.5">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                    <span>Hoziroq Stol Band Qilish</span>
+                </button>
+                <a href="#menu" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-panel hover:bg-white/10 text-white font-semibold text-base transition flex items-center justify-center gap-2.5 border border-white/15">
+                    <span>Menyuni Ko‘rish</span>
+                    <i data-lucide="arrow-down-right" class="w-5 h-5 text-gold-400"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- HIGHLIGHTS -->
+    <section class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 -mt-8 mb-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div class="glass-panel rounded-2xl p-6 flex items-start gap-4 hover:border-gold-500/40 transition">
+                <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-500 shrink-0"><i data-lucide="flame" class="w-6 h-6"></i></div>
+                <div>
+                    <h3 data-editable="feat1Title" class="font-serif text-lg font-semibold text-white mb-1">Ochiq Olovda Pishirish</h3>
+                    <p data-editable="feat1Desc" class="text-sm text-zinc-400 leading-relaxed">Maxsus eman ko‘mirida tayyorlanadigan betakror go‘sht va milliy taomlar.</p>
+                </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 flex items-start gap-4 hover:border-gold-500/40 transition">
+                <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-500 shrink-0"><i data-lucide="award" class="w-6 h-6"></i></div>
+                <div>
+                    <h3 data-editable="feat2Title" class="font-serif text-lg font-semibold text-white mb-1">Xalqaro Darajadagi Oshpazlar</h3>
+                    <p data-editable="feat2Desc" class="text-sm text-zinc-400 leading-relaxed">15 yillik tajribaga ega shef-oshpazlar jamoasi mualliflik retseptlari.</p>
+                </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 flex items-start gap-4 hover:border-gold-500/40 transition">
+                <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-500 shrink-0"><i data-lucide="wine" class="w-6 h-6"></i></div>
+                <div>
+                    <h3 data-editable="feat3Title" class="font-serif text-lg font-semibold text-white mb-1">VIP Xonalar & Jonli Musiqa</h3>
+                    <p data-editable="feat3Desc" class="text-sm text-zinc-400 leading-relaxed">Oilaviy kechalar va biznes uchrashuvlar uchun sokin va hashamatli muhit.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="menu" class="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="text-gold-500 text-xs font-bold uppercase tracking-[0.25em] block mb-3">Gastronomik To‘plam</span>
+            <h2 data-editable="menuHeading" class="font-serif text-3xl sm:text-5xl font-bold text-white mb-4">Saralangan Taomlar Menyusi</h2>
+            <p data-editable="menuSubheading" class="text-zinc-400 text-sm sm:text-base">
+                Milliy an’analar va Yevropa oshxonasining eng sara durdonalari. Tahrirlash rejimida o‘zgarishlar Django + DRF bazasiga saqlanadi.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12" id="category-tabs">
+            <button onclick="filterMenu('all')" data-cat="all" class="cat-btn active px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-gold-500 text-dark-950 shadow-lg shadow-gold-500/20">Barchasi</button>
+            <button onclick="filterMenu('Milliy Taomlar')" data-cat="Milliy Taomlar" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-dark-800 text-zinc-300 hover:text-white border border-white/5">Milliy Taomlar</button>
+            <button onclick="filterMenu('Yevropa Oshxonasi')" data-cat="Yevropa Oshxonasi" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-dark-800 text-zinc-300 hover:text-white border border-white/5">Yevropa Oshxonasi</button>
+            <button onclick="filterMenu('Shirinliklar')" data-cat="Shirinliklar" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-dark-800 text-zinc-300 hover:text-white border border-white/5">Shirinliklar</button>
+            <button onclick="filterMenu('Ichimliklar')" data-cat="Ichimliklar" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-dark-800 text-zinc-300 hover:text-white border border-white/5">Ichimliklar</button>
+        </div>
+
+        <div id="edit-add-dish-bar" class="hidden mb-8 p-4 rounded-2xl border border-dashed border-gold-500/60 bg-gold-500/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-gold-400">
+                <i data-lucide="edit-3" class="w-5 h-5"></i>
+                <span class="text-sm font-medium">Tahrirlash rejimi faol: Matnlarni o‘zgartiring yoki yangi taom qo‘shing (DRF API bilan sinxronlanadi).</span>
+            </div>
+            <button onclick="openAddDishModal()" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-sm flex items-center gap-2 shrink-0 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Yangi taom qo‘shish</span>
+            </button>
+        </div>
+
+        <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="py-20 px-4 sm:px-6 bg-dark-900/70 border-y border-white/5">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-6 relative">
+                <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/10 group">
+                    <img id="chef-image" src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1000&q=80" onerror="this.src='https://placehold.co/800x900/1c1c21/d4af37?text=Bosh+Oshpaz'" alt="Bosh oshpaz" class="w-full h-[460px] sm:h-[540px] object-cover group-hover:scale-105 transition duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6 right-6 glass-panel p-5 rounded-2xl">
+                        <p data-editable="chefQuote" class="font-serif italic text-zinc-200 text-base sm:text-lg mb-2">“Haqiqiy taom — bu nafaqat ta’m, balki xotirada qoladigan hissiyot va mehmondo‘stlik ramzidir.”</p>
+                        <div class="flex items-center justify-between">
+                            <span data-editable="chefName" class="text-gold-400 font-semibold text-sm">Alisher Karimov — Bosh Oshpaz</span>
+                            <span class="text-xs text-zinc-400">Michelin tajribasi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:col-span-6 space-y-6">
+                <span class="text-gold-500 text-xs font-bold uppercase tracking-[0.25em]">Bizning Falsafa</span>
+                <h2 data-editable="aboutTitle" class="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight">An’analarga Sodiqlik va Zamonaviy Yondashuv</h2>
+                <p data-editable="aboutPara1" class="text-zinc-300 text-base leading-relaxed">2018-yilda tashkil etilgan <strong class="text-white">Zaytun Saroyi</strong> qisqa vaqt ichida haqiqiy gurmelerning sevimli maskaniga aylandi. Biz Samarqand va Buxoroning qadimiy retseptlarini zamonaviy Yevropa texnologiyalari bilan uyg‘unlashtiramiz.</p>
+                <p data-editable="aboutPara2" class="text-zinc-400 text-base leading-relaxed">Har kuni tongda fermer xo‘jaliklaridan keltirilgan eng barra sabzavotlar, tog‘ yaylovlarida boqilgan qo‘y go‘shti va maxsus ziravorlar oshxonamizda san’at darajasida tayyorlanadi.</p>
+                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10">
+                    <div><span data-editable="stat1Num" class="font-serif text-3xl sm:text-4xl font-bold text-gold-500 block">45+</span><span data-editable="stat1Label" class="text-xs sm:text-sm text-zinc-400">Mualliflik taomlari</span></div>
+                    <div><span data-editable="stat2Num" class="font-serif text-3xl sm:text-4xl font-bold text-gold-500 block">18k+</span><span data-editable="stat2Label" class="text-xs sm:text-sm text-zinc-400">Mamnun mehmonlar</span></div>
+                    <div><span data-editable="stat3Num" class="font-serif text-3xl sm:text-4xl font-bold text-gold-500 block">4.9</span><span data-editable="stat3Label" class="text-xs sm:text-sm text-zinc-400">O‘rtacha reyting</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <div>
+                <span class="text-gold-500 text-xs font-bold uppercase tracking-[0.25em] block mb-2">Interyer va Muhit</span>
+                <h2 data-editable="galleryTitle" class="font-serif text-3xl sm:text-5xl font-bold text-white">Restoran Galereyasi</h2>
+            </div>
+            <p data-editable="galleryDesc" class="text-zinc-400 text-sm max-w-md">Nafis dizayn, yumshoq yoritish va jonli musiqa sadolari ostida o‘tadigan unutilmas lahzalar.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="sm:col-span-2 lg:row-span-2 relative rounded-3xl overflow-hidden group h-80 lg:h-auto">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80" alt="Asosiy Zal" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent flex items-end p-6">
+                    <div><span class="text-gold-400 text-xs uppercase tracking-wider font-semibold">Asosiy Zal</span><h4 data-editable="gal1" class="font-serif text-xl text-white font-semibold">Panoramali Kechki Zal</h4></div>
+                </div>
+            </div>
+            <div class="relative rounded-3xl overflow-hidden group h-64">
+                <img src="https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=700&q=80" alt="VIP Xona" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent flex items-end p-5"><h4 data-editable="gal2" class="font-serif text-lg text-white font-semibold">VIP Banket Xonasi</h4></div>
+            </div>
+            <div class="relative rounded-3xl overflow-hidden group h-64">
+                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=700&q=80" alt="Yozgi Terrasa" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent flex items-end p-5"><h4 data-editable="gal3" class="font-serif text-lg text-white font-semibold">Yozgi Ochiq Terrasa</h4></div>
+            </div>
+            <div class="sm:col-span-2 relative rounded-3xl overflow-hidden group h-64">
+                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80" alt="Taom taqdimoti" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent flex items-end p-5"><h4 data-editable="gal4" class="font-serif text-lg text-white font-semibold">Mualliflik Taqdimoti</h4></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="contact" class="bg-dark-900 border-t border-white/10 pt-16 pb-28 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+            <div>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-9 h-9 rounded-xl bg-gold-500 flex items-center justify-center text-dark-950"><i data-lucide="utensils-crossed" class="w-5 h-5"></i></div>
+                    <span id="footer-brand-name" class="font-serif text-xl font-bold text-white">Zaytun Saroyi</span>
+                </div>
+                <p data-editable="footerDesc" class="text-zinc-400 text-sm leading-relaxed mb-5">Toshkent markazidagi hashamatli gastronomik maskan. Har bir tashrifingizni bayramga aylantiramiz.</p>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg font-semibold text-white mb-4">Manzil & Aloqa</h4>
+                <ul class="space-y-3 text-sm text-zinc-400">
+                    <li class="flex items-start gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 text-gold-500 shrink-0 mt-1"></i><span data-editable="address">Toshkent sh., Amir Temur shoh ko‘chasi, 45-uy</span></li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="phone-call" class="w-4 h-4 text-gold-500 shrink-0"></i><span data-editable="phone">+998 (90) 123-45-67</span></li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="mail" class="w-4 h-4 text-gold-500 shrink-0"></i><span data-editable="email">info@zaytunsaroyi.uz</span></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg font-semibold text-white mb-4">Ish Vaqti</h4>
+                <ul class="space-y-2.5 text-sm text-zinc-400">
+                    <li class="flex justify-between"><span>Dushanba – Payshanba:</span><span data-editable="hoursWeek" class="text-white font-medium">11:00 – 23:00</span></li>
+                    <li class="flex justify-between"><span>Juma – Yakshanba:</span><span data-editable="hoursWeekend" class="text-gold-400 font-medium">11:00 – 01:00</span></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg font-semibold text-white mb-4">Tezkor Band Qilish</h4>
+                <button onclick="openReservationModal()" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-sm transition">Onlayn Band Qilish</button>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
+            <p>© 2026 <span id="copyright-name">Zaytun Saroyi</span>. Barcha huquqlar himoyalangan.</p>
+            <p>Django + Django REST Framework</p>
+        </div>
+    </footer>
+
+    <!-- FLOATING LIVE EDITOR PANEL -->
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+        <div id="editor-drawer" class="hidden w-80 sm:w-96 glass-panel rounded-3xl p-5 shadow-2xl border border-gold-500/40 text-sm animate-fade-up">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                <div class="flex items-center gap-2 text-gold-400 font-bold"><i data-lucide="sliders" class="w-4 h-4"></i><span>Dizayn va Video Sozlamalari</span></div>
+                <button onclick="toggleEditorDrawer()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Orqa fon videosi:</label>
+                    <select id="video-preset-select" onchange="changeHeroVideoPreset(this.value)" class="w-full bg-dark-800 border border-white/10 rounded-xl px-3 py-2 text-white text-xs">
+                        <option value="https://assets.mixkit.co/videos/preview/mixkit-chef-preparing-a-dish-in-a-restaurant-kitchen-41761-large.mp4">1. Oshpaz taom tayyorlamoqda</option>
+                        <option value="https://assets.mixkit.co/videos/preview/mixkit-pouring-red-wine-into-a-glass-42725-large.mp4">2. Kechki ichimlik va atmosfera</option>
+                        <option value="https://assets.mixkit.co/videos/preview/mixkit-steak-being-grilled-on-a-barbecue-42882-large.mp4">3. Olovda pishayotgan steyk</option>
+                        <option value="https://assets.mixkit.co/videos/preview/mixkit-restaurant-table-set-for-dinner-41764-large.mp4">4. Hashamatli restoran stoli</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Maxsus MP4 URL:</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="custom-video-url" placeholder="https://.../video.mp4" class="flex-1 bg-dark-800 border border-white/10 rounded-xl px-3 py-2 text-white text-xs">
+                        <button onclick="applyCustomVideoUrl()" class="px-3 py-2 rounded-xl bg-gold-500 text-dark-950 font-bold text-xs">Qo‘llash</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Asosiy urg‘u rangi:</label>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="setThemeColor('#d4af37', '#f3d266', '#aa8820')" class="w-7 h-7 rounded-full bg-[#d4af37] ring-2 ring-white/30"></button>
+                        <button onclick="setThemeColor('#e11d48', '#fb7185', '#be123c')" class="w-7 h-7 rounded-full bg-[#e11d48] ring-2 ring-white/30"></button>
+                        <button onclick="setThemeColor('#10b981', '#34d399', '#059669')" class="w-7 h-7 rounded-full bg-[#10b981] ring-2 ring-white/30"></button>
+                        <button onclick="setThemeColor('#f97316', '#fb923c', '#ea580c')" class="w-7 h-7 rounded-full bg-[#f97316] ring-2 ring-white/30"></button>
+                        <button onclick="setThemeColor('#38bdf8', '#7dd3fc', '#0284c7')" class="w-7 h-7 rounded-full bg-[#38bdf8] ring-2 ring-white/30"></button>
+                    </div>
+                </div>
+                <button onclick="openAddDishModal()" class="w-full py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 border border-gold-500/40 font-semibold text-xs flex items-center justify-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i><span>Menyuga yangi taom qo‘shish</span>
+                </button>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 glass-panel p-2 rounded-full shadow-2xl border border-gold-500/40">
+            <button id="toggle-edit-btn" onclick="toggleEditMode()" class="px-4 py-2.5 rounded-full bg-dark-800 hover:bg-dark-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+                <i data-lucide="pen-tool" class="w-4 h-4 text-gold-500"></i>
+                <span id="edit-btn-label">Tahrirlash rejimi: O‘chiq</span>
+            </button>
+            <button onclick="toggleEditorDrawer()" class="p-2.5 rounded-full bg-gold-500 hover:bg-gold-400 text-dark-950 transition">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- RESERVATION MODAL -->
+    <div id="reservation-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 border border-gold-500/30 shadow-2xl relative">
+            <button onclick="closeReservationModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-dark-800 flex items-center justify-center text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div id="reservation-form-container">
+                <span class="text-gold-500 text-xs font-bold uppercase tracking-widest">VIP Xizmat</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1 mb-2">Stol Band Qilish</h3>
+                <form onsubmit="submitReservation(event)" class="space-y-4">
+                    <div><label class="block text-xs font-medium text-zinc-300 mb-1">Ismingiz</label><input type="text" id="res-name" required class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-medium text-zinc-300 mb-1">Telefon raqam</label><input type="tel" id="res-phone" required class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"></div>
+                        <div><label class="block text-xs font-medium text-zinc-300 mb-1">Mehmonlar soni</label><select id="res-guests" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"><option value="2 kishi">2 kishi</option><option value="4 kishi" selected>4 kishi</option><option value="6 kishi">6 kishi</option><option value="8+ kishi (VIP xona)">8+ kishi (VIP xona)</option></select></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-medium text-zinc-300 mb-1">Sana</label><input type="date" id="res-date" required class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"></div>
+                        <div><label class="block text-xs font-medium text-zinc-300 mb-1">Vaqt</label><input type="time" id="res-time" value="19:30" required class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"></div>
+                    </div>
+                    <div><label class="block text-xs font-medium text-zinc-300 mb-1">Qo‘shimcha istaklar</label><input type="text" id="res-note" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"></div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-sm transition">Band Qilishni Tasdiqlash</button>
+                </form>
+            </div>
+            <div id="reservation-success" class="hidden text-center py-6">
+                <h4 class="font-serif text-2xl font-bold text-white mb-2">Stolingiz Band Qilindi!</h4>
+                <p id="reservation-summary" class="text-zinc-300 text-sm mb-6"></p>
+                <button onclick="closeReservationModal()" class="px-6 py-2.5 rounded-xl bg-gold-500 text-dark-950 font-bold text-sm">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD DISH MODAL -->
+    <div id="add-dish-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-7 border border-gold-500/40 shadow-2xl relative">
+            <button onclick="closeAddDishModal()" class="absolute top-5 right-5 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <h3 class="font-serif text-2xl font-bold text-white mb-4">Yangi Taom Qo‘shish</h3>
+            <form onsubmit="handleAddNewDish(event)" class="space-y-3.5">
+                <div><label class="block text-xs text-zinc-300 mb-1">Taom nomi</label><input type="text" id="new-dish-name" required class="w-full bg-dark-800 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs text-zinc-300 mb-1">Kategoriya</label><select id="new-dish-cat" class="w-full bg-dark-800 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm"><option value="Milliy Taomlar">Milliy Taomlar</option><option value="Yevropa Oshxonasi">Yevropa Oshxonasi</option><option value="Shirinliklar">Shirinliklar</option><option value="Ichimliklar">Ichimliklar</option></select></div>
+                    <div><label class="block text-xs text-zinc-300 mb-1">Narxi</label><input type="text" id="new-dish-price" required placeholder="125 000 so‘m" class="w-full bg-dark-800 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm"></div>
+                </div>
+                <div><label class="block text-xs text-zinc-300 mb-1">Tavsif</label><textarea id="new-dish-desc" rows="2" required class="w-full bg-dark-800 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm"></textarea></div>
+                <div><label class="block text-xs text-zinc-300 mb-1">Rasm URL</label><input type="url" id="new-dish-img" class="w-full bg-dark-800 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-sm transition">Menyuga Saqlash</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-24 right-5 z-50 hidden glass-panel border border-gold-500/40 text-white px-4 py-3 rounded-2xl shadow-2xl items-center gap-3 text-sm">
+        <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i><span id="toast-msg">Saqlandi!</span>
+    </div>
+
+    <script>
+        const API = {
+            dishes: '/api/dishes/',
+            contents: '/api/contents/',
+            config: '/api/config/',
+            reservations: '/api/reservations/'
+        };
+
+        let menuItems = [];
+        let savedTexts = {};
+        let isEditMode = false;
+        let currentCategory = 'all';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('res-date');
+            if (dateInput) { dateInput.min = today; dateInput.value = today; }
+
+            await Promise.all([loadContents(), loadConfig(), loadDishes()]);
+        });
+
+        async function loadContents() {
+            try {
+                const res = await fetch(API.contents);
+                savedTexts = await res.json();
+                document.querySelectorAll('[data-editable]').forEach(el => {
+                    const key = el.getAttribute('data-editable');
+                    if (savedTexts[key]) el.innerHTML = savedTexts[key];
+                });
+                syncBrandNames();
+            } catch (e) { console.error(e); }
+        }
+
+        function syncBrandNames() {
+            const brandName = document.getElementById('brand-name')?.innerText || 'Zaytun Saroyi';
+            const footerBrand = document.getElementById('footer-brand-name');
+            const copyBrand = document.getElementById('copyright-name');
+            if (footerBrand) footerBrand.innerText = brandName;
+            if (copyBrand) copyBrand.innerText = brandName;
+        }
+
+        async function loadConfig() {
+            try {
+                const res = await fetch(API.config);
+                const cfg = await res.json();
+                applyConfigData(cfg);
+            } catch (e) { console.error(e); }
+        }
+
+        function applyConfigData(cfg) {
+            if (cfg.video_url) {
+                const video = document.getElementById('hero-video');
+                const source = document.getElementById('hero-video-source');
+                if (source.src !== cfg.video_url) {
+                    source.src = cfg.video_url;
+                    video.load();
+                }
+            }
+            if (cfg.accent) {
+                document.documentElement.style.setProperty('--accent-color', cfg.accent);
+                document.documentElement.style.setProperty('--accent-light', cfg.accent_light || '#f3d266');
+                document.documentElement.style.setProperty('--accent-dark', cfg.accent_dark || '#aa8820');
+            }
+        }
+
+        async function loadDishes() {
+            try {
+                const url = currentCategory === 'all' ? API.dishes : `${API.dishes}?category=${encodeURIComponent(currentCategory)}`;
+                const res = await fetch(url);
+                menuItems = await res.json();
+                renderMenu();
+            } catch (e) { console.error(e); }
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            if (!menuItems.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-zinc-400">Ushbu kategoriyada hozircha taomlar yo‘q.</div>`;
+                return;
+            }
+            grid.innerHTML = menuItems.map(item => `
+                <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 hover:border-gold-500/40 transition duration-300 flex flex-col group relative">
+                    ${isEditMode ? `
+                        <button onclick="deleteDish(${item.id})" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-lg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="${item.image}" onerror="this.src='https://placehold.co/600x400/1c1c21/d4af37?text=Taom'" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-transparent to-transparent opacity-80"></div>
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-dark-950/80 backdrop-blur-md border border-gold-500/30 text-gold-400 text-xs font-semibold">${item.badge || item.category}</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 contenteditable="${isEditMode}" onblur="updateDishField(${item.id}, 'name', this.innerText)" class="font-serif text-xl font-bold text-white leading-snug mb-2 ${isEditMode ? 'outline-dashed outline-1 outline-gold-500 px-1 rounded' : ''}">${item.name}</h3>
+                            <p contenteditable="${isEditMode}" onblur="updateDishField(${item.id}, 'desc', this.innerText)" class="text-zinc-400 text-sm leading-relaxed mb-5 ${isEditMode ? 'outline-dashed outline-1 outline-gold-500 px-1 rounded' : ''}">${item.desc}</p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span contenteditable="${isEditMode}" onblur="updateDishField(${item.id}, 'price', this.innerText)" class="text-gold-400 font-bold text-lg ${isEditMode ? 'outline-dashed outline-1 outline-gold-500 px-1 rounded' : ''}">${item.price}</span>
+                            <button onclick="openReservationModal('${item.name.replace(/'/g, "\'")}')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-gold-500 text-zinc-200 hover:text-dark-950 text-xs font-semibold transition flex items-center gap-1.5">
+                                <span>Buyurtma</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function filterMenu(category) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = btn.getAttribute('data-cat') === category
+                    ? "cat-btn active px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-gold-500 text-dark-950 shadow-lg shadow-gold-500/20"
+                    : "cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-dark-800 text-zinc-300 hover:text-white border border-white/5";
+            });
+            await loadDishes();
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.body.classList.toggle('edit-mode', isEditMode);
+            const btn = document.getElementById('toggle-edit-btn');
+            const label = document.getElementById('edit-btn-label');
+            const addBar = document.getElementById('edit-add-dish-bar');
+            if (isEditMode) {
+                btn.classList.remove('bg-dark-800', 'text-white'); btn.classList.add('bg-gold-500', 'text-dark-950');
+                label.innerText = "Tahrirlash rejimi: YONIQ";
+                addBar.classList.remove('hidden');
+                showToast("Tahrirlash rejimi yoqildi!");
+            } else {
+                btn.classList.add('bg-dark-800', 'text-white'); btn.classList.remove('bg-gold-500', 'text-dark-950');
+                label.innerText = "Tahrirlash rejimi: O‘chiq";
+                addBar.classList.add('hidden');
+            }
+            document.querySelectorAll('[data-editable]').forEach(el => {
+                el.contentEditable = isEditMode;
+                if (isEditMode) {
+                    el.onblur = async () => {
+                        const key = el.getAttribute('data-editable');
+                        savedTexts[key] = el.innerHTML;
+                        syncBrandNames();
+                        await fetch(API.contents, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ [key]: el.innerHTML })
+                        });
+                        showToast("Matn bazaga saqlandi!");
+                    };
+                }
+            });
+            renderMenu();
+        }
+
+        async function updateDishField(id, field, value) {
+            const clean = value.trim();
+            await fetch(`${API.dishes}${id}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ [field]: clean })
+            });
+            await loadDishes();
+            showToast("Taom bazada yangilandi!");
+        }
+
+        async function deleteDish(id) {
+            await fetch(`${API.dishes}${id}/`, { method: 'DELETE' });
+            await loadDishes();
+            showToast("Taom o‘chirildi!");
+        }
+
+        function openAddDishModal() { const m = document.getElementById('add-dish-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeAddDishModal() { const m = document.getElementById('add-dish-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        async function handleAddNewDish(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('new-dish-name').value,
+                category: document.getElementById('new-dish-cat').value,
+                price: document.getElementById('new-dish-price').value,
+                badge: "Yangi Taom",
+                desc: document.getElementById('new-dish-desc').value,
+                image: document.getElementById('new-dish-img').value || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+            };
+            await fetch(API.dishes, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            await loadDishes();
+            closeAddDishModal();
+            e.target.reset();
+            showToast(`"${payload.name}" menyuga qo‘shildi!`);
+        }
+
+        function toggleEditorDrawer() { document.getElementById('editor-drawer').classList.toggle('hidden'); }
+
+        async function changeHeroVideoPreset(url) {
+            const res = await fetch(API.config, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ video_url: url })
+            });
+            applyConfigData(await res.json());
+            showToast("Video yangilandi!");
+        }
+
+        function applyCustomVideoUrl() {
+            const url = document.getElementById('custom-video-url').value.trim();
+            if (url) changeHeroVideoPreset(url);
+        }
+
+        async function setThemeColor(accent, accent_light, accent_dark) {
+            const res = await fetch(API.config, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ accent, accent_light, accent_dark })
+            });
+            applyConfigData(await res.json());
+            showToast("Rang palitrasi saqlandi!");
+        }
+
+        function toggleHeroVideoPlay() {
+            const video = document.getElementById('hero-video');
+            if (video.paused) video.play(); else video.pause();
+        }
+
+        function openReservationModal(preselectedDish = '') {
+            const modal = document.getElementById('reservation-modal');
+            document.getElementById('reservation-form-container').classList.remove('hidden');
+            document.getElementById('reservation-success').classList.add('hidden');
+            if (preselectedDish) document.getElementById('res-note').value = `Oldindan buyurtma: ${preselectedDish}`;
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+
+        function closeReservationModal() {
+            const modal = document.getElementById('reservation-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        async function submitReservation(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('res-name').value,
+                phone: document.getElementById('res-phone').value,
+                guests: document.getElementById('res-guests').value,
+                date: document.getElementById('res-date').value,
+                time: document.getElementById('res-time').value,
+                note: document.getElementById('res-note').value
+            };
+            const res = await fetch(API.reservations, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                document.getElementById('reservation-form-container').classList.add('hidden');
+                document.getElementById('reservation-success').classList.remove('hidden');
+                document.getElementById('reservation-summary').innerHTML =
+                    `Hurmatli <strong>${payload.name}</strong>, siz uchun <strong>${payload.date}</strong> kuni soat <strong>${payload.time}</strong> ga (<strong>${payload.guests}</strong>) stol band qilindi.`;
+            }
+        }
+
+        function toggleMobileMenu() {
+            const m = document.getElementById('mobile-menu');
+            m.classList.toggle('hidden'); m.classList.toggle('flex');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.classList.remove('hidden'); t.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+        }
+    </script>
+</body>
+</html>
